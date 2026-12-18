@@ -1,0 +1,8 @@
+{
+  "name": "quorumrail",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline OpenZeppelin Governor vote-window and quorum inspector",
+  "scripts": {"build": "node scripts/build.cjs", "test": "node scripts/build.cjs --check && node --test tests/core.test.cjs", "test:browser": "node tests/browser.cjs"},
+  "devDependencies": {"axe-core": "4.14.1", "playwright": "1.62.0"}
+}

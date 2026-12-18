@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AOPwWaKkuvZjhwsUF0pltLZZtLaIUg9n9paJrMVaZJA=' 'sha256-X2YxU0ZrvOUKQCSX+Udqk3vwPbCINrkv9sPAOoOaMAc='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Quorumrail · Governor vote inspector</title>
+<meta name="description" content="Inspect an OpenZeppelin Governor proposal offline. See its block or timestamp window, exact quorum math, and reasons a vote passes or fails.">
+<style>
+:root{color-scheme:dark;--bg:#0b1117;--card:#121d27;--bar:#0c151d;--text:#f2f6f8;--muted:#adc0cc;--border:#385063;--teal:#72e7c6;--gold:#ffe19b;--coral:#ffb6b4;--blue:#8eafff;--mono:ui-monospace,Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:linear-gradient(158deg,#101c25 0,#0b1117 48%);color:var(--text);font:15px/1.5 var(--sans);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal);text-underline-offset:3px}.wrap{width:min(1160px,100% - 56px);margin:auto}.top{border-bottom:1px solid #29404e;background:#0c141c}.top .wrap{height:58px;display:flex;align-items:center;justify-content:space-between;gap:8px}.mark,.sub{display:flex;gap:10px;align-items:center}.logo{width:25px;height:25px;color:var(--teal)}.brand{font-weight:800;letter-spacing:.018em}.tag,.eyebrow,.mini,.flag{font:700 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}.tag{padding:5px 8px;border:1px solid #437367;border-radius:5px;color:var(--teal)}.eyebrow{color:var(--teal);margin:0 0 11px}.hero{padding:38px 0 24px;display:flex;justify-content:space-between;align-items:end;gap:18px}.hero h1{font-size:clamp(33px,5.45vw,64px);letter-spacing:-.07em;line-height:1.03;margin:0}.hero .intro{color:var(--muted);margin:13px 0 0;max-width:57ch}.demos{display:flex;flex-wrap:wrap;gap:7px}.action{background:#182a38;border:1px solid #547386;color:var(--text);border-radius:7px;padding:7px 11px;font-weight:650;min-height:38px}.action:hover{background:#223c4b}.action.primary{background:var(--teal);color:#10241e;border-color:var(--teal)}.action.primary:hover{background:#a1f3dc}.action:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.layout{display:grid;grid-template-columns:minmax(285px,.89fr) minmax(0,1.65fr);gap:16px;align-items:start}.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:20px;min-width:0}.panelhead{display:flex;gap:10px;align-items:start;justify-content:space-between;margin-bottom:15px}.panelhead h2,.panelhead h3{margin:0;font-size:18px;letter-spacing:-.025em}.muted,small{color:var(--muted)}.mini{color:var(--muted)}.stack{display:grid;gap:10px}label{display:block;font-weight:650;font-size:13px;margin-bottom:4px}.input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.control{min-width:0;width:100%;height:39px;padding:6px 8px;color:var(--text);background:var(--bar);border:1px solid #547386;border-radius:6px;font-family:var(--mono);font-size:13px}.control[aria-invalid=true]{border-color:var(--coral)}.fields{border:0;padding:0;margin:0;min-width:0}.fields legend{margin-bottom:6px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.tip,#error,#import-error,#announce{font-size:12px;margin:0}.tip{color:var(--muted)}[hidden]{display:none!important}#error,#import-error{color:var(--coral);font-weight:650}.result{display:grid;gap:13px}.headline{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:8px}.headline h2{font-size:clamp(25px,4vw,37px);line-height:1.06;letter-spacing:-.045em;margin:4px 0}.headline p{margin:5px 0 0;color:var(--muted);max-width:55ch}.flag{padding:6px 9px;border:1px solid currentColor;border-radius:5px;color:var(--gold);margin-top:1px}.flag.good{color:var(--teal)}.flag.bad{color:var(--coral)}.timeline{border-radius:8px;padding:13px 13px 10px;border:1px solid #304a5b;background:var(--bar)}.timelabel,.phase-labels{display:flex;justify-content:space-between;align-items:center;gap:6px}.timelabel span:last-child{text-align:right;overflow-wrap:anywhere}.phase-labels{font-size:11px;color:var(--muted);margin-top:4px}.rail{width:100%;height:43px;display:block;margin:4px 0}.milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.milestones button{text-align:left;min-width:0;font:600 12px/1.25 var(--sans);padding:7px 8px;background:#172936;color:var(--text);border:1px solid #416072;border-radius:6px;min-height:42px}.milestones button:hover{background:#254354}.milestones button:disabled{opacity:.55;cursor:not-allowed}.milestones code{display:block;color:var(--muted);font:11px var(--mono);margin-top:2px;overflow-wrap:anywhere}.rules{display:grid;grid-template-columns:1fr 1fr;gap:9px}.rule{min-width:0;background:#152430;border:1px solid #304a5b;padding:12px;border-radius:8px}.rule h3{margin:0;font-size:14px}.rule p{margin:3px 0;color:var(--muted);font-size:12px}.ruleoutput{font:700 12px/1.45 var(--mono);overflow-wrap:anywhere}.ruleoutput.good{color:var(--teal)}.ruleoutput.bad{color:var(--coral)}.bar{margin:8px 0 7px;display:block;width:100%;height:9px;accent-color:var(--teal)}.bar.major{height:12px}.counter{margin:0;padding:10px 12px;border-left:3px solid var(--blue);background:#16283b;border-radius:0 6px 6px 0;color:#e6edf7;font-size:13px}.counter b{overflow-wrap:anywhere}.scope{margin:13px 0 24px;color:var(--muted);font-size:12px}.scope summary{cursor:pointer;color:var(--text);font-weight:650;padding:8px 0}.scope p{margin:0 0 6px;max-width:96ch}.screenonly{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.blank{color:var(--muted);padding:24px 0;margin:0}.nowrap{white-space:nowrap}
+@media(max-width:810px){.wrap{width:min(100% - 28px,690px)}.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column;padding-top:29px}.hero h1{font-size:clamp(36px,7vw,52px)}}@media(max-width:420px){.panel{padding:13px}.rules{grid-template-columns:1fr}.milestones button{font-size:11px}.sub .mini{display:none}.demos .action{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="mark">
+<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21h26M3 12h26M9 7v18m14-18v18" fill="none" stroke="currentColor" stroke-width="2.25"/><circle cx="16" cy="16.5" r="4.5" fill="currentColor" stroke="#0c141c" stroke-width="1.4"/></svg><span class="brand">Quorumrail</span></div>
+<div class="sub"><span class="mini">Governor inspector</span><span class="tag">Offline</span></div></div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div><p class="eyebrow">Governance / 01</p><h1 id="title">Read the vote.</h1><p class="intro">Put a proposal’s clock and tally on the same page. Find the last valid voting tick, then see which rule decides the result.</p></div>
+<div class="demos" aria-label="Load synthetic example"><button class="action" id="demo-block" type="button">Block example</button><button class="action" id="demo-time" type="button">Timestamp example</button></div>
+</section>
+<div class="layout">
+<section class="panel" aria-labelledby="inputs-title">
+<div class="panelhead"><div><div class="mini">01 / Input</div><h2 id="inputs-title">Proposal data</h2></div></div>
+<div class="stack">
+<div><label for="mode">Governor clock</label><select class="control" id="mode"><option value="blocknumber">Block numbers</option><option value="timestamp">Unix seconds (UTC)</option></select></div>
+<div class="input-grid">
+<div><label for="snapshot">Snapshot</label><input class="control" id="snapshot" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div>
+<div><label for="deadline">Deadline</label><input class="control" id="deadline" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div>
+</div>
+<div><label for="current">Observed clock</label><input class="control" id="current" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div>
+<fieldset class="fields"><legend class="mini">Vote weight · raw units</legend><div class="input-grid">
+<div><label for="quorum">Quorum</label><input class="control" id="quorum" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div>
+<div><label for="for">For</label><input class="control" id="for" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div>
+<div><label for="against">Against</label><input class="control" id="against" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div>
+<div><label for="abstain">Abstain</label><input class="control" id="abstain" inputmode="numeric" autocomplete="off" maxlength="82" spellcheck="false"></div></div></fieldset>
+<p class="tip" id="units">Use identical raw vote units for all four values. Use quorum at the snapshot, not current quorum.</p>
+<p id="error" role="alert" hidden></p><p id="import-error" role="alert" hidden></p>
+<div class="tools"><button class="action primary" id="download" type="button">Export JSON</button><button class="action" id="import" type="button">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="announce" role="status" class="tip"></p>
+</div>
+</section>
+<section class="panel result" aria-labelledby="results-title">
+<div class="headline"><div><div class="mini">02 / Interpretation</div><h2 id="results-title">Final voting tick</h2><p id="phase-note"></p></div><span class="flag" id="result-badge">Active</span></div>
+<p id="blank" class="blank" hidden>Fix the input to recompute the clock and tally. No previous result is shown.</p>
+<div class="timeline" id="timeline">
+<div class="timelabel"><span class="mini">Proposal clock</span><span class="mini" id="now-label"></span></div>
+<svg class="rail" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="1000" y1="22" y2="22" stroke="#587181" stroke-width="2" stroke-dasharray="6 7"/><rect id="active-rail" y="18" height="8" rx="4" fill="#72e7c6"/><line id="snap-line" y1="11" y2="33" stroke="#ffe19b" stroke-width="3" vector-effect="non-scaling-stroke"/><line id="end-line" y1="11" y2="33" stroke="#8eafff" stroke-width="3" vector-effect="non-scaling-stroke"/><path id="cursor" fill="#f2f6f8"/></svg>
+<div class="phase-labels"><span>Pending</span><span>Active interval</span><span>After deadline</span></div>
+<div class="milestones"><button type="button" id="jump-snapshot">Snapshot<code></code></button><button type="button" id="jump-deadline">Last vote<code></code></button><button type="button" id="jump-after">After deadline<code></code></button></div>
+</div>
+<div class="rules" id="rules">
+<div class="rule"><h3>Quorum</h3><p>For + Abstain ≥ Quorum</p><meter class="bar" aria-label="Quorum progress, capped at 100 percent" min="0" max="100" id="quorum-bar"></meter><div class="ruleoutput" id="quorum-note"></div></div>
+<div class="rule"><h3>Approval</h3><p>For &gt; Against (ties fail)</p><svg class="bar major" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><rect width="1000" height="12" rx="5" fill="#304754"/><rect id="opp-rail" width="1000" height="12" rx="5" fill="#ffb6b4"/><rect id="for-rail" height="12" rx="5" fill="#72e7c6"/><line x1="500" x2="500" y1="0" y2="12" stroke="#0c151d" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="ruleoutput" id="approval-note"></div></div></div>
+<p class="counter" id="counter"></p>
+</section>
+</div>
+<details class="scope"><summary>Read the model and limitations</summary><p>Models OpenZeppelin Governor with CountingSimple (v5.4.0): snapshot tick is pending, deadline tick is inclusive, and only For plus Abstain count toward quorum. Block numbers are never estimated as wall-clock time.</p><p>This is an offline inspection of supplied values, not on-chain verification or an estimate of which way voters will vote. It does not model queuing, execution, cancelation, expiry, or custom vote rules. For extended deadlines use the observed <code>proposalDeadline</code> value. Changing the clock does not convert the entered values.</p><p><a href="https://eips.ethereum.org/EIPS/eip-6372">EIP-6372</a> · <a href="https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.4.0/contracts/governance/Governor.sol">Governor source</a> · <a href="https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.4.0/contracts/governance/extensions/GovernorCountingSimple.sol">CountingSimple source</a></p></details>
+</main>
+<script>'use strict';
+const MODEL = 'oz-governor-counting-simple-v5.4.0';
+const MAX48 = (1n << 48n) - 1n;
+const MAX256 = (1n << 256n) - 1n;
+const NAMES = {
+  snapshot: 'Snapshot', deadline: 'Deadline', current: 'Observed clock',
+  quorum: 'Quorum', for: 'For', against: 'Against', abstain: 'Abstain'
+};
+const FIELDS = Object.keys(NAMES);
+const EXAMPLES = Object.freeze({
+  block: Object.freeze({ mode:'blocknumber', snapshot:'22610420', deadline:'22610640', current:'22610640',
+    quorum:'1000000', for:'745000', against:'820000', abstain:'275000' }),
+  timestamp: Object.freeze({ mode:'timestamp', snapshot:'1797609600', deadline:'1797696000', current:'1797613200',
+    quorum:'10000000', for:'6200000', against:'4200000', abstain:'3000000' })
+});
+function integer(v, name, ceiling) {
+  if (typeof v !== 'string' || v.length > 82 || !/^\d{1,78}$/.test(v.trim())) {
+    throw new Error(name + ' must be an unsigned decimal integer (no separators or exponent).');
+  }
+  const n = BigInt(v.trim());
+  if (n > ceiling) throw new Error(name + ' is outside the supported integer range.');
+  return n;
+}
+function parse(raw) {
+  if (!raw || !['blocknumber','timestamp'].includes(raw.mode)) throw new Error('Choose block numbers or Unix seconds.');
+  const v = { mode: raw.mode };
+  for (const field of FIELDS) {
+    try { v[field] = integer(raw[field], NAMES[field], ['snapshot','deadline','current'].includes(field) ? MAX48 : MAX256); }
+    catch (e) { e.field = field; throw e; }
+  }
+  function problem(field, message) { const e = new Error(message); e.field = field; throw e; }
+  if (v.snapshot === 0n) problem('snapshot','Snapshot 0 represents a nonexistent proposal in the base Governor.');
+  if (v.deadline < v.snapshot) problem('deadline','Deadline must be at or after the snapshot, in the same clock.');
+  if (v.for + v.abstain > MAX256) problem('abstain','For + Abstain exceeds uint256; the quorum evaluation would overflow.');
+  return v;
+}
+function evaluate(raw) {
+  const v = parse(raw);
+  const {snapshot,deadline,current,quorum,against,abstain} = v;
+  const yes = v.for, quorumVotes = yes + abstain;
+  const quorumMet = quorumVotes >= quorum;
+  const majorityMet = yes > against;
+  const first = snapshot + 1n, after = deadline + 1n;
+  const phase = current <= snapshot ? 'pending' : current <= deadline ? 'active' : 'closed';
+  const outcome = quorumMet && majorityMet ? 'pass' : 'fail';
+  return {
+    v, phase, outcome, first, after,
+    quorumVotes, quorumMet, majorityMet,
+    quorumGap: quorumVotes - quorum, margin: yes - against,
+    activeTicks: deadline - snapshot,
+    toFirst: phase === 'pending' && deadline > snapshot ? first - current : 0n,
+    toClose: phase === 'closed' ? 0n : after - current,
+    additionalFor: [0n, quorum - quorumVotes, against + 1n - yes].reduce((a,b)=>a>b?a:b)
+  };
+}
+function ratio(n,d) {
+  if (d <= 0n || n <= 0n) return 0;
+  if (n >= d) return 100;
+  return Number((n*10000n)/d)/100;
+}
+function exportReport(raw) {
+  const a = evaluate(raw);
+  const input = Object.fromEntries(Object.entries(a.v).map(([k,v])=>[k,typeof v==='bigint'?String(v):v]));
+  return { schema:'quorumrail/v1', model:MODEL, input, result:{
+    phase:a.phase, tallyOutcome:a.outcome, quorumMet:a.quorumMet, majorityMet:a.majorityMet,
+    quorumVotes:String(a.quorumVotes), quorumGap:String(a.quorumGap), forMinusAgainst:String(a.margin),
+    firstVotingTick:a.activeTicks ? String(a.first) : null, firstPostDeadlineTick:String(a.after),
+    possibleNextForWeight:a.phase!=='closed' && a.activeTicks>0n && a.additionalFor <= MAX256-a.quorumVotes && a.additionalFor <= MAX256-a.v.for ? String(a.additionalFor):null
+  }};
+}
+function importReport(raw) {
+  if (typeof raw !== 'string' || raw.length > 16000) throw new Error('Use a Quorumrail JSON report under 16 KB.');
+  let o;
+  try { o=JSON.parse(raw); } catch { throw new Error('The report is not valid JSON.'); }
+  if (!o || o.schema !== 'quorumrail/v1' || o.model !== MODEL) throw new Error('Unrecognized Quorumrail report or counting model.');
+  return exportReport(o.input).input;
+}
+function rail(raw) {
+  const {snapshot,deadline,current}=evaluate(raw).v;
+  const span=deadline-snapshot;
+  const pad=span>0n ? (span+3n)/4n : 2n;
+  const min=(snapshot>pad?snapshot-pad:0n);
+  const max=deadline+pad+1n>MAX48 ? MAX48 : deadline+pad+1n;
+  return {min,max,snap:ratio(snapshot-min,max-min),end:ratio(deadline-min,max-min),
+    now:ratio(current-min,max-min),clamped:current<min||current>max};
+}
+const api = {MODEL, MAX48, MAX256, FIELDS, EXAMPLES, integer, evaluate, ratio, rail, exportReport, importReport};
+if (typeof module === 'object' && module.exports) module.exports = api;
+else globalThis.Quorumrail = api;
+</script>
+<script>'use strict';
+(() => {
+  const q=globalThis.Quorumrail, $=id=>document.getElementById(id);
+  const grouped=new Intl.NumberFormat('en-US');
+  const fmt=n=>grouped.format(n);
+  const numberDate=n=>n<=253402300799n ? new Date(Number(n)*1000).toISOString().replace('T',' ').replace('.000Z',' UTC') : null;
+  const shortDate=n=>numberDate(n)?.slice(5,16) || fmt(n);
+  const text=(id,v)=>{$(id).textContent=v};
+  const field=()=>Object.fromEntries(['mode',...q.FIELDS].map(k=>[k,$(k).value]));
+  function report(msg,id='announce') {
+    text(id,msg);
+    if(id==='import-error') $(id).hidden=!msg;
+  }
+  function indicate(id,ok,label) {
+    $(id).className='ruleoutput '+(ok?'good':'bad');
+    text(id,label);
+  }
+  let state;
+  function render() {
+    for(const k of q.FIELDS) {$(k).removeAttribute('aria-invalid');$(k).removeAttribute('aria-describedby')}
+    let a;
+    try{a=q.evaluate(field())} catch(e) {
+      state=null;
+      if(e.field){$(e.field).setAttribute('aria-invalid','true');$(e.field).setAttribute('aria-describedby','error')}
+      text('error',e.message);$('error').hidden=false;
+      text('results-title','Input needs attention');text('phase-note','');
+      for(const id of ['timeline','rules','counter','result-badge']) $(id).hidden=true;
+      $('blank').hidden=false; $('download').disabled=true;
+      return;
+    }
+    state=a;$('error').hidden=true;$('blank').hidden=true;$('download').disabled=false;
+    for(const id of ['timeline','rules','counter','result-badge']) $(id).hidden=false;
+    const {v,phase,outcome,first,after}=a;
+    const tick=v.mode==='timestamp'?'second':'block';
+    const ticks=n=>fmt(n)+' '+tick+(n===1n?'':'s');
+    let title,note,badge,flag='';
+    if(phase==='pending'){
+      title='Voting has not opened';
+      note=a.activeTicks ? 'First possible vote in '+ticks(a.toFirst)+'. The snapshot itself is not a voting tick.' : 'Snapshot and deadline coincide. There is no valid voting tick.';
+      if(a.activeTicks && first>q.MAX48) note='The first voting tick is outside the clock range.';
+      badge='Pending';
+    } else if(phase==='active'){
+      title=v.current===v.deadline?'Final voting tick':'Voting is open';
+      note=v.current===v.deadline?'A vote at this tick still counts. The tally is final only after the deadline.':
+        'The deadline is inclusive. Voting is closed when the clock passes it.';
+      if(after>q.MAX48) note+=' The first post-deadline tick is outside the supported clock range.';
+      badge='Active';
+    } else {
+      title=outcome==='pass'?'Closed · tally passes':'Closed · tally fails';
+      note='The voting window is over. This is a tally result, not a queued or executable status.';
+      badge='Closed';flag=outcome==='pass'?'good':'bad';
+    }
+    text('results-title',title);text('phase-note',note);text('result-badge',badge);
+    $('result-badge').className='flag '+flag;
+    const domain=q.rail(field());const s=domain.snap*10,e=domain.end*10,n=Math.max(12,Math.min(988,domain.now*10));
+    $('active-rail').setAttribute('x',s);$('active-rail').setAttribute('width',Math.max(0,e-s));
+    for(const [id,x] of [['snap-line',s],['end-line',e]]){
+      $(id).setAttribute('x1',x);$(id).setAttribute('x2',x);
+    }
+    $('cursor').setAttribute('d','M '+(n-11)+' 1 h 22 l -11 12 z');
+    text('now-label',(v.mode==='timestamp'?(numberDate(v.current) || fmt(v.current)+' s'):'Block '+fmt(v.current))+(domain.clamped?' · off scale':''));
+    const milestones=[['jump-snapshot',v.snapshot],['jump-deadline',v.deadline],['jump-after',after]];
+    for(const [id,x] of milestones){
+      const b=$(id);
+      b.disabled=x>q.MAX48 || (id==='jump-deadline'&&!a.activeTicks);
+      b.querySelector('code').textContent=b.disabled?(x>q.MAX48?'out of range':'no voting tick'):(v.mode==='timestamp'?shortDate(x):fmt(x));
+      b.title=x>q.MAX48?'Outside uint48 clock range':(numberDate(x)&&v.mode==='timestamp'?numberDate(x):String(x));
+    }
+    $('quorum-bar').value=v.quorum===0n?100:q.ratio(a.quorumVotes,v.quorum);
+    const turnout=v.for+v.against;
+    $('for-rail').setAttribute('width',q.ratio(v.for,turnout)*10);
+    $('opp-rail').setAttribute('width',turnout>0n?1000:0);
+    indicate('quorum-note',a.quorumMet,a.quorumMet?'Met · '+fmt(a.quorumVotes)+' counted':'Short by '+fmt(-a.quorumGap));
+    indicate('approval-note',a.majorityMet,a.margin===0n?'Tied · margin 0':a.majorityMet?'For leads by '+fmt(a.margin):'Against leads by '+fmt(-a.margin));
+    let counter;
+    if(phase==='closed') counter=outcome==='pass'?'Both tally rules passed.':'Failed: '+(!a.quorumMet&&!a.majorityMet?'quorum and approval.':!a.quorumMet?'quorum was not met.':'For did not exceed Against.');
+    else if(!a.activeTicks) counter='No tally projection: this proposal has no valid voting tick.';
+    else if(outcome==='pass') counter='This tally would pass if voting ended unchanged.';
+    else if(v.for+a.additionalFor>q.MAX256 || a.quorumVotes+a.additionalFor>q.MAX256) counter='No additional For-only weight can satisfy both rules within uint256.';
+    else counter='Needs '+fmt(a.additionalFor)+' more raw For weight to satisfy both rules, if Against and Abstain stay fixed.';
+    text('counter',counter);
+  }
+  function load(values,notice){
+    for(const k of ['mode',...q.FIELDS]) $(k).value=values[k];
+    report('', 'import-error');render();report(notice||'');
+  }
+  $('demo-block').addEventListener('click',()=>load(q.EXAMPLES.block,'Synthetic block example loaded.'));
+  $('demo-time').addEventListener('click',()=>load(q.EXAMPLES.timestamp,'Synthetic timestamp example loaded.'));
+  for(const k of q.FIELDS) $(k).addEventListener('input',()=>{report('');render()});
+  $('mode').addEventListener('change',()=>{render();report('Clock interpretation changed. Enter values in the selected unit; nothing was converted.')});
+  for(const id of ['jump-snapshot','jump-deadline','jump-after']) $(id).addEventListener('click',()=>{
+    if(!state)return;
+    const x=id==='jump-snapshot'?state.v.snapshot:id==='jump-deadline'?state.v.deadline:state.after;
+    $('current').value=String(x);render();report($('results-title').textContent+'.');
+  });
+  $('download').addEventListener('click',()=>{
+    if(!state)return;
+    const b=new Blob([JSON.stringify(q.exportReport(field()),null,2)+'\n'],{type:'application/json'});
+    const u=URL.createObjectURL(b), a=document.createElement('a');
+    a.href=u;a.download='quorumrail-report.json';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),1000);report('JSON report exported.');
+  });
+  $('import').addEventListener('click',()=>{$('file').value='';$('file').click()});
+  $('file').addEventListener('change',async()=>{
+    const f=$('file').files[0];if(!f)return;
+    try{
+      if(f.size>16000)throw new Error('Use a Quorumrail JSON report under 16 KB.');
+      load(q.importReport(await f.text()),'JSON report loaded. The result was recomputed.');
+    } catch(e){report(e.message,'import-error');report('')}
+  });
+  load(q.EXAMPLES.block);
+})();
+</script>
+</body></html>
